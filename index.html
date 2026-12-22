@@ -463,8 +463,11 @@ html, body {
 }
 
 </style>
+<link rel="canonical" href="https://nedjimiconseils.fr/">
+<meta property="og:title" content="Cession de fonds de commerce à Lyon | Nedjimi Conseils">
+<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"ProfessionalService","name":"NEDJIMI CONSEILS","url":"https://nedjimiconseils.fr/","logo":"https://nedjimiconseils.fr/logo.png","image":"https://nedjimiconseils.fr/logo.png","telephone":"+33782391846","email":"rayan@nedjimiconseils.fr","founder":{"@type":"Person","name":"Rayan Nedjimi"},"address":{"@type":"PostalAddress","addressLocality":"Décines-Charpieu","postalCode":"69150","addressCountry":"FR"},"areaServed":["Lyon","Villeurbanne","Meyzieu","Décines-Charpieu","Vaulx-en-Velin","Bron","Chassieu","Rillieux-la-Pape","Rhône"],"openingHours":"Mo-Fr 09:00-18:00","sameAs":["https://www.linkedin.com/in/rayannedjimi"]}
+{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://nedjimiconseils.fr/#website", "url": "https://nedjimiconseils.fr/", "name": "NEDJIMI CONSEILS", "inLanguage": "fr-FR"}, {"@type": "ProfessionalService", "@id": "https://nedjimiconseils.fr/#organization", "name": "NEDJIMI CONSEILS", "url": "https://nedjimiconseils.fr/", "logo": "https://nedjimiconseils.fr/logo.png", "image": "https://nedjimiconseils.fr/images/rayan-nedjimi.webp", "telephone": "+33782391846", "email": "rayan@nedjimiconseils.fr", "address": {"@type": "PostalAddress", "addressLocality": "Décines-Charpieu", "postalCode": "69150", "addressCountry": "FR", "addressRegion": "Auvergne-Rhône-Alpes"}, "areaServed": ["Lyon", "Villeurbanne", "Meyzieu", "Décines-Charpieu", "Vaulx-en-Velin", "Bron", "Chassieu", "Rillieux-la-Pape", "Rhône"], "openingHours": "Mo-Fr 09:00-18:00", "sameAs": ["https://www.linkedin.com/in/rayannedjimi"], "founder": {"@id": "https://nedjimiconseils.fr/#founder"}}, {"@type": "Person", "@id": "https://nedjimiconseils.fr/#founder", "name": "Rayan Nedjimi", "jobTitle": "Fondateur, consultant en cession et évaluation d'entreprises", "worksFor": {"@id": "https://nedjimiconseils.fr/#organization"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Université Lumière Lyon 2"}, "sameAs": ["https://www.linkedin.com/in/rayannedjimi"]}]}
 </script>
 </head>
 <body>
@@ -855,13 +858,13 @@ html, body {
   color: #1e2d4a; cursor: pointer; line-height: 1;
 }
 .modal-close:hover { color: #b8962e; }
-.modal-box h1, .modal-box h2.modal-title {
+.modal-box h1, .modal-box .modal-h.modal-title {
   font-family: 'Cormorant Garamond', serif;
   font-size: 28px; font-weight: 700; color: #1e2d4a;
   letter-spacing: 2px; margin-top: 0; margin-bottom: 36px;
   padding-bottom: 14px; border-bottom: 1px solid rgba(184,150,46,0.3);
 }
-.modal-box h2 {
+.modal-box .modal-h {
   font-family: 'Cormorant Garamond', serif;
   font-size: 18px; font-weight: 700; color: #1e2d4a;
   margin: 28px 0 10px;
@@ -882,9 +885,9 @@ html, body {
 <div class="modal-overlay" id="modal-mentions">
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal('modal-mentions')">✕</button>
-    <h2 class="modal-title">MENTIONS LÉGALES</h2>
+    <div class="modal-h modal-title">MENTIONS LÉGALES</div>
 
-    <h2>Éditeur du site</h2>
+    <div class="modal-h">Éditeur du site</div>
     <p><strong>Rayan NEDJIMI</strong><br>
     NEDJIMI CONSEILS<br>
     Entrepreneur individuel<br><br>
@@ -893,19 +896,19 @@ html, body {
     Téléphone : <a href="tel:+33782391846">+33 7 82 39 18 46</a><br><br>
     Directeur de la publication : Rayan NEDJIMI</p>
 
-    <h2>Hébergement</h2>
+    <div class="modal-h">Hébergement</div>
     <p>Le site est hébergé par :<br><br>
     <strong>GitHub, Inc.</strong><br>
     88 Colin P Kelly Jr Street<br>
     San Francisco, CA 94107 – États-Unis<br>
     Site : <a href="https://pages.github.com" target="_blank">https://pages.github.com</a></p>
 
-    <h2>Propriété intellectuelle</h2>
+    <div class="modal-h">Propriété intellectuelle</div>
     <p>Les contenus présents sur le site <a href="https://nedjimiconseils.fr">https://nedjimiconseils.fr/</a> — notamment les textes, éléments graphiques, logos, visuels, structure et mise en page — sont protégés par le droit de la propriété intellectuelle, sous réserve des droits appartenant à des tiers.</p>
     <p>Toute reproduction, représentation, diffusion, modification ou exploitation, totale ou partielle, sans autorisation préalable écrite de NEDJIMI CONSEILS est interdite, sauf autorisation légale ou licence applicable.</p>
     <p>Les images, icônes, polices, outils ou éléments provenant de tiers restent la propriété de leurs auteurs ou titulaires respectifs.</p>
 
-    <h2>Responsabilité</h2>
+    <div class="modal-h">Responsabilité</div>
     <p>Les informations diffusées sur le site sont fournies à titre indicatif.</p>
     <p>NEDJIMI CONSEILS s'efforce d'assurer l'exactitude et la mise à jour des informations publiées, sans pouvoir garantir l'absence d'erreurs ou d'omissions.</p>
     <p>L'utilisateur reste seul responsable de l'utilisation des informations présentes sur le site.</p>
@@ -916,15 +919,15 @@ html, body {
 <div class="modal-overlay" id="modal-confidentialite">
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal('modal-confidentialite')">✕</button>
-    <h2 class="modal-title">POLITIQUE DE CONFIDENTIALITÉ</h2>
+    <div class="modal-h modal-title">POLITIQUE DE CONFIDENTIALITÉ</div>
 
-    <h2>1. Responsable du traitement</h2>
+    <div class="modal-h">1. Responsable du traitement</div>
     <p><strong>Rayan NEDJIMI</strong><br>
     NEDJIMI CONSEILS – Entrepreneur individuel<br>
     SIRET : 951 876 507 00017<br>
     Email : <a href="mailto:rayan@nedjimiconseils.fr">rayan@nedjimiconseils.fr</a></p>
 
-    <h2>2. Données collectées</h2>
+    <div class="modal-h">2. Données collectées</div>
     <p>Le site peut collecter les données suivantes via le formulaire de contact :</p>
     <ul>
       <li>nom et prénom ;</li>
@@ -933,7 +936,7 @@ html, body {
       <li>contenu du message envoyé.</li>
     </ul>
 
-    <h2>3. Finalité du traitement</h2>
+    <div class="modal-h">3. Finalité du traitement</div>
     <p>Les données collectées sont utilisées uniquement afin :</p>
     <ul>
       <li>de répondre aux demandes envoyées via le formulaire de contact ;</li>
@@ -941,16 +944,16 @@ html, body {
       <li>de proposer, le cas échéant, une prestation adaptée aux besoins exprimés.</li>
     </ul>
 
-    <h2>4. Base légale</h2>
+    <div class="modal-h">4. Base légale</div>
     <p>Le traitement des données repose sur l'intérêt légitime de NEDJIMI CONSEILS à répondre aux demandes formulées via le site internet.</p>
 
-    <h2>5. Durée de conservation</h2>
+    <div class="modal-h">5. Durée de conservation</div>
     <p>Les données sont conservées pendant une durée maximale de <strong>3 ans</strong> à compter du dernier échange avec l'utilisateur.</p>
 
-    <h2>6. Destinataires des données</h2>
+    <div class="modal-h">6. Destinataires des données</div>
     <p>Les données sont destinées exclusivement à NEDJIMI CONSEILS. Elles ne sont ni vendues, ni cédées, ni transmises à des tiers à des fins commerciales.</p>
 
-    <h2>7. Droits des utilisateurs</h2>
+    <div class="modal-h">7. Droits des utilisateurs</div>
     <p>Conformément au RGPD, vous disposez des droits suivants :</p>
     <ul>
       <li>droit d'accès ;</li>
@@ -961,10 +964,10 @@ html, body {
     </ul>
     <p>Vous pouvez exercer vos droits à : <a href="mailto:rayan@nedjimiconseils.fr">rayan@nedjimiconseils.fr</a></p>
 
-    <h2>8. Réclamation auprès de la CNIL</h2>
+    <div class="modal-h">8. Réclamation auprès de la CNIL</div>
     <p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL : <a href="https://www.cnil.fr/" target="_blank">https://www.cnil.fr/</a></p>
 
-    <h2>9. Cookies</h2>
+    <div class="modal-h">9. Cookies</div>
     <p>Le site peut utiliser des cookies techniques nécessaires à son bon fonctionnement. Si des outils de mesure d'audience ou de suivi sont utilisés, un bandeau d'information et de consentement pourra être affiché conformément à la réglementation en vigueur.</p>
   </div>
 </div>
@@ -995,7 +998,7 @@ document.addEventListener('keydown', function(e) {
 <div class="modal-overlay" id="modal-contact-footer">
   <div class="modal-box" style="max-width:420px;padding:40px 40px 36px;">
     <button class="modal-close" onclick="closeModal('modal-contact-footer')">✕</button>
-    <h2 style="font-size:22px;margin-bottom:28px;">Contact</h2>
+    <div class="modal-h" style="font-size:22px;margin-bottom:28px;">Contact</div>
     <p style="margin-bottom:14px;">
       <strong>Email</strong><br>
       <a href="mailto:rayan@nedjimiconseils.fr">rayan@nedjimiconseils.fr</a>
