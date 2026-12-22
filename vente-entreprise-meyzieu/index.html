@@ -412,23 +412,26 @@
     tone(6.75, 7.9, 1174.7, 1174.7, .05, 'sine', .02); tone(6.83, 7.9, 1760, 1760, .03, 'sine', .02);
     air(8.3, 8.85, 2400, 900, 200, .14); tone(8.3, 8.8, 520, 90, .16, 'sine', .08); tone(8.76, 9.1, 1568, 1568, .06, 'sine', .004); tone(8.78, 9.0, 110, 55, .22, 'sine', .004); // fermeture
   }
-  var AC = window.AudioContext || window.webkitAudioContext, ac = null, bus = null, snd = document.getElementById('holo-son');
+  var AC = window.AudioContext || window.webkitAudioContext, ac = null, bus = null, snd = document.getElementById('holo-son'), want = 0, refus = false, gestAt = 0;
   function mute() { if (bus) { bus.gain.setTargetAtTime(0, ac.currentTime, .03); bus = null; } snd.setAttribute('aria-pressed', 'false'); snd.querySelector('span').textContent = 'Activer le son'; }
   function sound() {
-    if (!AC) return; ac = ac || new AC();
-    ac.resume().then(function () { if (!raf) return; mute(); bus = ac.createGain(); bus.gain.value = .8; var lim = ac.createDynamicsCompressor(); bus.connect(lim).connect(ac.destination); score(ac, bus, t / 1000); snd.setAttribute('aria-pressed', 'true'); snd.querySelector('span').textContent = 'Couper le son'; });
+    if (!AC) return; var k = ++want; ac = ac || new AC();
+    ac.resume().then(function () { if (!raf || k !== want) return; mute(); bus = ac.createGain(); bus.gain.value = .8; var lim = ac.createDynamicsCompressor(); bus.connect(lim).connect(ac.destination); score(ac, bus, t / 1000); snd.setAttribute('aria-pressed', 'true'); snd.querySelector('span').textContent = 'Couper le son'; });
   }
-  function stop() { mute(); cancelAnimationFrame(raf); raf = 0; c.clearRect(0, 0, W, H); panel.classList.remove('holo-on'); }
+  // Le navigateur bloque souvent le son sans geste : dans ce cas il part au premier clic, appui ou touche.
+  function geste(e) { if (!raf || bus || refus || (e.target.closest && e.target.closest('a,button'))) return; gestAt = performance.now(); sound(); }
+  document.addEventListener('pointerup', geste, true); document.addEventListener('keydown', geste, true);
+  function stop() { want++; mute(); cancelAnimationFrame(raf); raf = 0; c.clearRect(0, 0, W, H); panel.classList.remove('holo-on'); }
   function play() { if (raf) return; size(); t = 0; last = performance.now(); panel.classList.add('holo-ready', 'holo-on'); raf = requestAnimationFrame(frame); }
-  again.hidden = false; again.addEventListener('click', function (e) { e.stopPropagation(); play(); sound(); });
+  again.hidden = false; again.addEventListener('click', function (e) { e.stopPropagation(); refus = false; play(); sound(); });
   if (AC) snd.hidden = false;
-  snd.addEventListener('click', function (e) { e.stopPropagation(); bus ? mute() : sound(); });
+  snd.addEventListener('click', function (e) { e.stopPropagation(); if (bus) { refus = true; want++; mute(); } else { refus = false; sound(); } });
   document.addEventListener('visibilitychange', function () { if (document.hidden && raf) stop(); });
-  panel.addEventListener('click', function () { if (raf) stop(); });
+  panel.addEventListener('click', function () { if (raf && performance.now() - gestAt > 700) stop(); });
   addEventListener('resize', function () { if (raf) stop(); });
   var seen; try { seen = sessionStorage.getItem('holo'); } catch (e) {}
   if (calm || seen || (navigator.connection && navigator.connection.saveData) || !window.IntersectionObserver) return;
-  var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); try { sessionStorage.setItem('holo', '1'); } catch (e) {} play(); } }, { threshold: .55 });
+  var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); try { sessionStorage.setItem('holo', '1'); } catch (e) {} play(); sound(); } }, { threshold: .55 });
   io.observe(panel);
 })();
   </script>
