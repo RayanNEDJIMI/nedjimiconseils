@@ -163,6 +163,9 @@
     .hors { margin-top:28px; background:var(--light); } .quatre { display:grid; grid-template-columns:1fr 1fr; gap:34px 56px; } .quatre > div { padding-top:18px; border-top:1px solid rgba(255,255,255,.25); } .quatre a { color:#f0d88e; } ol.trois { grid-template-columns:repeat(3,1fr); }
     @media (max-width:900px) { .affaires, .quatre, ol.trois { grid-template-columns:1fr; } }
   </style>
+<style>
+    @media (max-width:768px) { #holo-son { padding:10px 14px; } #holo-son span { position:static !important; width:auto !important; height:auto !important; overflow:visible !important; clip-path:none !important; } #holo-son[aria-pressed="false"] { background:#b8962e; border-color:#e3c46a; color:#152038; font-weight:600; } #holo-again { min-height:44px; } }
+  </style>
 </head>
 <body>
   <header>
@@ -400,18 +403,22 @@
   var AC = window.AudioContext || window.webkitAudioContext, ac = null, bus = null, snd = document.getElementById('holo-son'), want = 0, refus = false, gestAt = 0;
   again.textContent = 'Revoir en 3D avec le son'; snd.querySelector('span').textContent = 'Activer le son';
   function mute() { if (bus) { bus.gain.setTargetAtTime(0, ac.currentTime, .03); bus = null; } snd.setAttribute('aria-pressed', 'false'); snd.querySelector('span').textContent = 'Activer le son'; }
+  var tactile = matchMedia('(pointer: coarse)').matches;
+  function session(v) { try { if (navigator.audioSession) navigator.audioSession.type = v; } catch (e) {} } // iPhone : son audible même en mode silencieux, seulement si le visiteur le demande
+  function debloque() { if (!AC || (ac && ac.state === 'running')) return; ac = ac || new AC(); ac.resume().catch(function () {}); var s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); }
+  ['touchend', 'click'].forEach(function (n) { document.addEventListener(n, debloque, true); });
   function sound() {
     if (!AC) return; var k = ++want; ac = ac || new AC();
-    ac.resume().then(function () { if (!raf || k !== want) return; mute(); bus = ac.createGain(); bus.gain.value = .8; var lim = ac.createDynamicsCompressor(); bus.connect(lim).connect(ac.destination); score(ac, bus, t / 1000); snd.setAttribute('aria-pressed', 'true'); snd.querySelector('span').textContent = 'Couper le son'; });
+    ac.resume().then(function () { if (!raf || k !== want) return; mute(); bus = ac.createGain(); bus.gain.value = tactile ? 2.6 : .8; var lim = ac.createDynamicsCompressor(); bus.connect(lim).connect(ac.destination); score(ac, bus, t / 1000); snd.setAttribute('aria-pressed', 'true'); snd.querySelector('span').textContent = 'Couper le son'; });
   }
   // Le navigateur bloque souvent le son sans geste : dans ce cas il part au premier clic, appui ou touche.
   function geste(e) { if (!raf || bus || refus || (e.target.closest && e.target.closest('a,button'))) return; gestAt = performance.now(); sound(); }
   document.addEventListener('pointerup', geste, true); document.addEventListener('keydown', geste, true);
   function stop() { want++; mute(); cancelAnimationFrame(raf); raf = 0; c.clearRect(0, 0, W, H); panel.classList.remove('holo-on'); }
   function play() { if (raf) return; size(); t = 0; last = performance.now(); panel.classList.add('holo-ready', 'holo-on'); raf = requestAnimationFrame(frame); }
-  again.hidden = false; again.addEventListener('click', function (e) { e.stopPropagation(); refus = false; play(); sound(); });
+  again.hidden = false; again.addEventListener('click', function (e) { e.stopPropagation(); refus = false; session('playback'); play(); sound(); });
   if (AC) snd.hidden = false;
-  snd.addEventListener('click', function (e) { e.stopPropagation(); if (bus) { refus = true; want++; mute(); } else { refus = false; sound(); } });
+  snd.addEventListener('click', function (e) { e.stopPropagation(); if (bus) { refus = true; want++; session('auto'); mute(); } else { refus = false; session('playback'); if (tactile) t = 0; sound(); } });
   document.addEventListener('visibilitychange', function () { if (document.hidden && raf) stop(); });
   panel.addEventListener('click', function () { if (raf && performance.now() - gestAt > 700) stop(); });
   addEventListener('resize', function () { if (raf) stop(); });

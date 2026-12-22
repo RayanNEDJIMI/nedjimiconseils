@@ -586,6 +586,9 @@
     @media (max-width:980px) { .x, .faq { padding:68px 22px; } .bref { padding:30px 22px; } .x-split, .ex, .qui { grid-template-columns:minmax(0,1fr); gap:34px; } .steps { grid-template-columns:1fr 1fr; } .steps li:nth-child(3n)::after { right:-40px; } .steps li:nth-child(2n)::after { right:0; } .echange { grid-template-columns:minmax(0,1fr); gap:28px; } .fleche { transform:rotate(90deg); justify-self:center; height:48px; } .qui img { max-width:360px; } }
     @media (max-width:640px) { .hero-desc { font-size:16px; } .bref dl { grid-template-columns:1fr 1fr; gap:22px 16px; } .bref dl div { padding-left:12px; } .bref dt { font-size:14px; } .bref dd { font-size:23px; } .x, .faq-answer { font-size:16px; } .x-head { margin-bottom:32px; } .rows > div { grid-template-columns:1fr; gap:4px; } .meth thead { display:none; } .meth tr { display:block; padding:18px 0; border-top:1px solid rgba(255,255,255,.2); } .meth tbody th, .meth td, .meth td:last-child { display:block; width:auto; padding:0 0 5px; border:0; } .meth td:last-child { color:#e3c46a; } .graph { padding:22px 14px 18px; } .bars { gap:8px; } .bar .v, .bar .n { font-size:14px; left:-4px; right:-4px; } .calc .total td { font-size:17px; } .calc th { padding-right:12px; } .duo { grid-template-columns:1fr; } .duo > div, .duo > div + div { padding:0; border:0; } .duo > div + div { margin-top:34px; padding-top:34px; border-top:1px solid var(--line); } .steps { grid-template-columns:1fr; gap:26px; } .steps li { padding:4px 0 0 60px; } .steps li::after, .steps li:nth-child(3n)::after, .steps li:nth-child(2n)::after { top:42px; bottom:-26px; left:21px; right:auto; border:0; border-left:1px solid #cbb780; } .steps li:last-child::after { display:none; } .papier { padding:30px 22px; } .liens { grid-template-columns:1fr; } }
 </style>
+<style>
+    @media (max-width:768px) { #holo-son { padding:10px 14px; } #holo-son span { position:static !important; width:auto !important; height:auto !important; overflow:visible !important; clip-path:none !important; } #holo-son[aria-pressed="false"] { background:#b8962e; border-color:#e3c46a; color:#152038; font-weight:600; } #holo-again { min-height:44px; } }
+  </style>
 </head>
 <body>
   <header id="hdr">
@@ -870,18 +873,22 @@
     tone(6.28, 7.9, 1760, 1760, .035, .02); tone(6.34, 7.9, 880, 880, .04, .02);
     air(8.5, 9.05, 2400, 900, 200, .14); tone(8.5, 9.0, 520, 90, .16, .08); tone(8.98, 9.3, 1568, 1568, .06, .004);
   }
-  var AC = window.AudioContext || window.webkitAudioContext, ac = null, bus = null, off = false;
+  var AC = window.AudioContext || window.webkitAudioContext, ac = null, bus = null, off = false, touche = 0;
   again.textContent = 'Revoir en 3D avec le son'; snd.querySelector('span').textContent = 'Activer le son';
   function mute() { if (bus) { bus.gain.setTargetAtTime(0, ac.currentTime, .03); bus = null; } snd.setAttribute('aria-pressed', 'false'); snd.querySelector('span').textContent = 'Activer le son'; }
-  function sound() { if (!AC) return; ac = ac || new AC(); ac.resume().then(function () { if (!raf || bus || off) return; bus = ac.createGain(); bus.gain.value = .8; var l = ac.createDynamicsCompressor(); bus.connect(l).connect(ac.destination); score(ac, bus, t / 1000); snd.setAttribute('aria-pressed', 'true'); snd.querySelector('span').textContent = 'Couper le son'; }).catch(function () {}); }
+  var tactile = matchMedia('(pointer: coarse)').matches;
+  function session(v) { try { if (navigator.audioSession) navigator.audioSession.type = v; } catch (e) {} } // iPhone : son audible même en mode silencieux, seulement si le visiteur le demande
+  function debloque() { if (!AC || (ac && ac.state === 'running')) return; ac = ac || new AC(); ac.resume().catch(function () {}); var s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); }
+  ['touchend', 'click'].forEach(function (n) { document.addEventListener(n, debloque, true); });
+  function sound() { if (!AC) return; ac = ac || new AC(); ac.resume().then(function () { if (!raf || bus || off) return; bus = ac.createGain(); bus.gain.value = tactile ? 2.6 : .8; var l = ac.createDynamicsCompressor(); bus.connect(l).connect(ac.destination); score(ac, bus, t / 1000); snd.setAttribute('aria-pressed', 'true'); snd.querySelector('span').textContent = 'Couper le son'; }).catch(function () {}); }
   function stop() { mute(); cancelAnimationFrame(raf); raf = 0; c.clearRect(0, 0, W, H); panel.classList.remove('holo-on'); }
   function play() { if (raf) return; size(); t = 0; last = performance.now(); panel.classList.add('holo-ready', 'holo-on'); raf = requestAnimationFrame(frame); }
-  again.hidden = false; again.addEventListener('click', function (e) { e.stopPropagation(); off = false; play(); sound(); });
+  again.hidden = false; again.addEventListener('click', function (e) { e.stopPropagation(); off = false; session('playback'); play(); sound(); });
   if (AC) snd.hidden = false;
-  snd.addEventListener('click', function (e) { e.stopPropagation(); if (bus) { off = true; mute(); } else { off = false; sound(); } });
+  snd.addEventListener('click', function (e) { e.stopPropagation(); if (bus) { off = true; session('auto'); mute(); } else { off = false; session('playback'); if (tactile) t = 0; sound(); } });
   document.addEventListener('visibilitychange', function () { if (document.hidden && raf) stop(); });
-  panel.addEventListener('click', function () { if (raf && (bus || off || !AC)) stop(); });
-  ['pointerup', 'keydown'].forEach(function (n) { addEventListener(n, function (e) { if (raf && !bus && !off && !(e.target.closest && e.target.closest('#holo-son,a'))) setTimeout(sound, 0); }); });
+  panel.addEventListener('click', function () { if (raf && (bus || off || !AC) && performance.now() - touche > 700) stop(); });
+  ['pointerup', 'keydown'].forEach(function (n) { addEventListener(n, function (e) { if (raf && !bus && !off && !(e.target.closest && e.target.closest('#holo-son,a'))) { touche = performance.now(); sound(); } }); });
   var iw = innerWidth; addEventListener('resize', function () { if (raf && innerWidth !== iw) stop(); iw = innerWidth; });
   if (calm || (navigator.connection && navigator.connection.saveData) || !window.IntersectionObserver) return;
   var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); play(); sound(); } }, { threshold: .5 });
