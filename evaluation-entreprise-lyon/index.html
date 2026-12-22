@@ -795,7 +795,7 @@
   // Hologramme décoratif : une entreprise est analysée, puis se transforme en calcul de valeur (exemple fictif de la page, barres à l'échelle).
   var panel = document.querySelector('.hero-panel'), cv = document.getElementById('holo'), again = document.getElementById('holo-again'), snd = document.getElementById('holo-son');
   if (!panel || !cv || !cv.getContext) return;
-  var DUR = 9400, c = cv.getContext('2d'), W, H, S, t = 0, last, raf = 0, i, j, seed = 11;
+  var DUR = 9400, c = cv.getContext('2d'), W, H, S, BY, t = 0, last, raf = 0, i, j, seed = 11;
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, SER = "'Cormorant Garamond',serif", SAN = 'Raleway,sans-serif';
   function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
   function ease(v) { v = v < 0 ? 0 : v > 1 ? 1 : v; return v * v * (3 - 2 * v); }
@@ -815,11 +815,11 @@
   R.forEach(function (b, m) { b.e = box(b.x - .19, b.x + .19, -.19, .19, b.z0, b.z1); });
   // Particules : partent des arêtes du bâtiment, arrivent sur les arêtes des barres
   for (i = 0; i < 620; i++) { var e = E[Math.floor(rnd() * E.length)], u = rnd(), m = [0, 1, 1, 1, 2, 3, 3, 3][i % 8], g = R[m].e[Math.floor(rnd() * 12)], q = rnd(); Q.push([e[0] + (e[3] - e[0]) * u, e[1] + (e[4] - e[1]) * u, e[2] + (e[5] - e[2]) * u, g[0] + (g[3] - g[0]) * q, g[1] + (g[4] - g[1]) * q, g[2] + (g[5] - g[2]) * q, R[m].at - 1.15 + rnd() * .35, (rnd() - .5) * 1.1, m]); }
-  function size() { var d = Math.min(devicePixelRatio || 1, 2); W = panel.clientWidth; H = panel.clientHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); S = Math.min(W * .385, H * .46, 330); }
+  function size() { var d = Math.min(devicePixelRatio || 1, 2); W = panel.clientWidth; H = panel.clientHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); var g = W < 620; S = Math.min(W * .385, (H - (g ? 150 : 192)) / 1.8, 330); g = g ? 106 : 148; BY = g + (H - 44 - g - S * 1.8) / 2 + S * 1.36; } // réserve la place du titre et des étiquettes
   function frame(now) {
     t += Math.min(now - last, 50); last = now;
     var p = t / 1000, open = ease(p / .8), shut = ease((p - 8.55) / .55), fade = open * (1 - shut), turn = ease((p - 3.6) / 1.5);
-    var yaw = -.95 + p * .13 + (.62 - p * .10) * turn, cy = Math.cos(yaw), sy = Math.sin(yaw), kk = .42 * open * (1 - shut), sc = S * (.6 + .4 * open), by = H * .69;
+    var yaw = -.95 + p * .13 + (.62 - p * .10) * turn, cy = Math.cos(yaw), sy = Math.sin(yaw), kk = .42 * open * (1 - shut), sc = S * (.6 + .4 * open), by = BY;
     function P(x, y, z) { var X = x * cy - y * sy, Y = x * sy + y * cy, f = 3.6 / (3.6 + Y * .8); return [W / 2 + X * sc * f, by - (Y * kk + z * (1 - shut)) * sc * f]; }
     function ink(a, l, col) { c.lineWidth = l; c.strokeStyle = 'rgba(' + (col || '227,196,106') + ',' + a + ')'; c.stroke(); }
     function seg(x, y, z, X, Y, Z) { var a = P(x, y, z), b = P(X, Y, Z); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }
@@ -849,8 +849,8 @@
     // Textes
     var small = W < 620, end = 1 - ease((p - 8.35) / .3); c.textAlign = 'center';
     R.forEach(function (o) { var a = ease((p - o.at - .15) / .35) * end; if (a <= 0) return; var b = P(o.x, 0, o.z1), y = b[1] - (small ? 24 : 30); c.fillStyle = 'rgba(' + o.col + ',' + a + ')'; c.font = '600 ' + (small ? 13 : 15) + 'px ' + SAN; c.fillText(small ? o.n.split(' ')[0] : o.n, b[0], y - (small ? 17 : 20)); c.fillStyle = 'rgba(255,255,255,' + a + ')'; c.font = '700 ' + (small ? 14 : 17) + 'px Arial,sans-serif'; c.fillText(W < 760 ? o.s : o.v, b[0], y); });
-    [['On regarde votre entreprise', .7, 2.05], ['On analyse ce qu\'elle gagne vraiment', 2.15, 3.75], ['On calcule sa valeur', 4.0, 8.4]].forEach(function (o) { var a = ease((p - o[1]) / .35) * (1 - ease((p - o[2]) / .3)); if (a <= 0) return; c.fillStyle = 'rgba(255,255,255,' + a + ')'; c.font = '700 ' + Math.max(25, Math.min(38, W * .058)) + 'px ' + SER; c.fillText(o[0], W / 2, small ? 48 : 74); });
-    a = ease((p - 4.9) / .4) * end; if (a > 0) { c.fillStyle = 'rgba(255,255,255,' + .8 * a + ')'; c.font = '500 14px ' + SAN; c.fillText('Exemple fictif, expliqué plus bas', W / 2, H - 24); }
+    [['On regarde votre entreprise', .7, 2.05], ['On analyse ce qu\'elle gagne vraiment', 2.15, 3.75], ['On calcule sa valeur', 4.0, 8.4]].forEach(function (o) { var a = ease((p - o[1]) / .35) * (1 - ease((p - o[2]) / .3)); if (a <= 0) return; c.fillStyle = 'rgba(255,255,255,' + a + ')'; c.font = '700 ' + Math.max(20, Math.min(38, W * .066)) + 'px ' + SER; c.fillText(o[0], W / 2, small ? 48 : 74); });
+    a = ease((p - 4.9) / .4) * end; if (a > 0) { c.fillStyle = 'rgba(255,255,255,' + .8 * a + ')'; c.font = '500 14px ' + SAN; if (small) { c.textAlign = 'left'; c.fillText('Exemple fictif', 24, H - 33); } else c.fillText('Exemple fictif, expliqué plus bas', W / 2, H - 24); }
     if (p > 8.95) panel.classList.remove('holo-on');
     if (t < DUR) raf = requestAnimationFrame(frame); else stop();
   }
